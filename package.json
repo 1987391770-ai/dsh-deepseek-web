@@ -1,0 +1,39 @@
+{
+  "name": "dsh-deepseek-web",
+  "version": "1.0.0",
+  "description": "One-click DeepSeek web chat in DeepSeek Harness: opens chat.deepseek.com in the right Sidebar's Browser tab.",
+  "type": "module",
+  "license": "MIT",
+  "author": "",
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "deepseek",
+    "deepseek-harness",
+    "plugin"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "launcher.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

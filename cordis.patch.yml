@@ -1,0 +1,5 @@
+- insert:
+    - id: deepseek-web
+      name: dsh-deepseek-web
+      config:
+        launcherTitle: DeepSeek 对话

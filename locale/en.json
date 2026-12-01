@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DeepSeek web chat",
+    "description": "Opens chat.deepseek.com in the right Sidebar's Browser tab with one click.",
+    "detail": "docs/DETAIL.md"
+  }
+}

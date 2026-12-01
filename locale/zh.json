@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DeepSeek 网页对话",
+    "description": "点右下角按钮，自动在右侧栏 Browser 标签打开 chat.deepseek.com。",
+    "detail": "docs/DETAIL.md"
+  }
+}
