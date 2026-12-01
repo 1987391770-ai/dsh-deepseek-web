@@ -20,7 +20,7 @@
 ### 方式一：本地目录安装
 
 ```bash
-git clone https://github.com/<your-name>/dsh-deepseek-web.git
+git clone https://github.com/1987391770-ai/dsh-deepseek-web.git
 ```
 
 然后在 DeepSeek Harness 里：**插件 → 添加插件 → 选择本地目录**，指向仓库根目录。
@@ -115,7 +115,7 @@ The Sidebar's Browser tab is an Electron webview that loads the site as a top-le
 ### Install
 
 ```bash
-git clone https://github.com/<your-name>/dsh-deepseek-web.git
+git clone https://github.com/1987391770-ai/dsh-deepseek-web.git
 ```
 
 In DeepSeek Harness: **Plugins → Add plugin → select the local directory**. Restart once.

@@ -51,11 +51,13 @@ document.body.append(el)
 | 目标 | 选择器 | 说明 |
 | --- | --- | --- |
 | 侧栏是否收起 | `[data-sidebar-right-expand]` | 存在即收起，点它展开 |
-| 侧栏已渲染 | `[data-sidebar-right-session]` | 检查 computed style 非 none |
+| 侧栏已渲染 | `[data-sidebar-right-session|open|panel]` | 任一存在即可 |
 | Browser 卡片 | `[data-sidebar-right-guide-entry="browser"]` | `kind` 由 tab registry 固定 |
 | 地址栏 | 侧栏内第一个可编辑 text input | 聊天框是 main column 的 textarea，按位置天然区分 |
 
 CSS 类名是 hash 的、`aria-label` 是本地化的，都不可作选择器。
+
+**新会话的坑**：新会话右侧栏显示的是「开始」页（工具卡片列表），**没有任何 Session 节点**。早期版本用 `[data-sidebar-right-session]` 判断侧栏是否打开，在新会话里会误判为「侧栏没打开」而直接放弃。现在改为检查侧栏的**外框**（`open`/`panel`/`session` 任一），并在开始页按卡片上的快捷键提示（`Ctrl + T` + 「浏览器」）定位 Browser 工具卡。
 
 ### 地址栏是 React 受控输入
 

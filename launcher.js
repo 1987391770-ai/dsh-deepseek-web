@@ -146,18 +146,41 @@ function launcherScript(targetUrl) {
     if (control === null) return;
     control.click();
   };
-  const browserEntry = () => document.querySelector('[data-sidebar-right-guide-entry="browser"]');
+  const browserEntry = () => {
+    const capsule = document.querySelector('[data-sidebar-right-guide-entry="browser"]');
+    if (capsule !== null) return capsule;
+    // A fresh conversation shows the start page instead, whose tool cards have
+    // no data attribute of their own. Those cards print the shipped shortcut, so
+    // the card carrying the platform's new-Browser keys identifies the target.
+    const startPage = document.querySelector('[data-sidebar-right-panel], [data-sidebar-right-open]');
+    if (startPage === null) return null;
+    const buttons = Array.from(startPage.querySelectorAll('button, [role="button"], a'));
+    for (const candidate of buttons) {
+      const text = (candidate.textContent || '').split(/[\\s\\u00a0]+/).join(' ');
+      if (text.indexOf('Ctrl + T') !== -1 && /浏览|Browser/.test(text)) return candidate;
+    }
+    return null;
+  };
   const addressBox = () => {
     // The Browser toolbar's field is the only editable text input inside the
     // right column; the conversation composer is a textarea in the main column,
-    // so scoping to the column is what keeps them apart.
+    // so scoping to the column is what keeps them apart. Every frame-level
+    // attribute is tried because the column's own markup differs between the
+    // guide page, a content tab and the start page.
     const roots = [
       ...Array.from(document.querySelectorAll('[data-sidebar-right-tab]')).filter(node => node.tagName !== 'SPAN'),
       ...Array.from(document.querySelectorAll('[data-sidebar-right-open]')),
+      ...Array.from(document.querySelectorAll('[data-sidebar-right-panel]')),
+      ...Array.from(document.querySelectorAll('[data-sidebar-right-session]')),
     ];
+    const pick = root => Array.from(root.querySelectorAll('input')).find(candidate => !candidate.readOnly && candidate.type !== 'checkbox' && candidate.type !== 'radio' && candidate.type !== 'file' && !candidate.disabled);
+    // Prefer a field that already holds an address, then any plain text field.
     for (const root of roots) {
-      const input = Array.from(root.querySelectorAll('input'))
-        .find(candidate => !candidate.readOnly && (candidate.type === 'text' || candidate.type === 'url' || candidate.getAttribute('type') === null));
+      const input = pick(root);
+      if (input !== undefined && input.value.indexOf('://') > 0) return input;
+    }
+    for (const root of roots) {
+      const input = pick(root);
       if (input !== undefined) return input;
     }
     return null;
@@ -173,17 +196,21 @@ function launcherScript(targetUrl) {
     if (go !== null) { go.click(); return }
     box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
   };
+  // The right column's own frame. It exists whether the column shows a session,
+// the start page, or nothing at all — so it, not a Session node, tells whether
+// the column is rendered. A fresh conversation shows the start page with tool
+// cards and no Session subtree at all.
+  const rightColumn = () => document.querySelector('[data-sidebar-right-session], [data-sidebar-right-open], [data-sidebar-right-panel]');
+  const isRendered = element => element !== null && window.getComputedStyle(element).display !== 'none';
+
   const openInBrowser = async () => {
     // Already showing the page: just bring it back rather than opening another.
     const loaded = document.querySelector('iframe[src="' + ADDRESS + '"], webview[src="' + ADDRESS + '"]');
     if (loaded !== null) return 'reused';
+
     await ensureSidebar();
-    // The column animates open; wait until its subtree is actually rendered.
-    const ready = await waitFor(() => {
-      const session = document.querySelector('[data-sidebar-right-session]');
-      if (session === null) return null;
-      return window.getComputedStyle(session).display !== 'none' ? true : null;
-    }, 3000);
+    // The column animates open; wait for any of its frames to be laid out.
+    const ready = await waitFor(() => isRendered(rightColumn()) ? true : null, 3000);
     if (ready === null) return 'no-sidebar';
 
     const existing = await waitFor(addressBox, 400);
@@ -195,22 +222,31 @@ function launcherScript(targetUrl) {
       return 'reused';
     }
 
-    const entry = await waitFor(browserEntry, 2000);
+    // Preferred: the guide page's own Browser capsule, which opens in place.
+    const entry = await waitFor(browserEntry, 1500);
     if (entry instanceof HTMLElement) {
       entry.click();
     } else {
-      // The guide page is not in front. Its tabs, then the shipped Ctrl+T
-      // shortcut, are the two remaining ways to reach a Browser page.
-      const tab = document.querySelector('[data-sidebar-right-guide]')
-        || document.querySelector('[data-sidebar-right-tab]');
-      if (tab instanceof HTMLElement) { tab.click(); await sleep(300) }
-      const retry = await waitFor(browserEntry, 1500);
-      if (retry instanceof HTMLElement) retry.click();
-      else {
-        const scope = document.querySelector('[data-sidebar-right-session]') || document.body;
-        scope.dispatchEvent(new KeyboardEvent('keydown', {
-          key: 't', code: 'KeyT', keyCode: 84, which: 84, ctrlKey: true, bubbles: true, cancelable: true,
-        }));
+      // Otherwise use the shipped Ctrl+T command. It is the one route that works
+      // from every state — start page, another content tab, or an empty pane —
+      // because it targets whichever pane currently has focus.
+      const scope = document.querySelector('[data-sidebar-right-open]')
+        || document.querySelector('[data-sidebar-right-session]')
+        || document.querySelector('[data-sidebar-right-panel]')
+        || document.body;
+      const fire = target => target.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 't', code: 'KeyT', keyCode: 84, which: 84, ctrlKey: true, bubbles: true, cancelable: true,
+      }));
+      fire(scope);
+      // The shortcut listens on a focused surface; focusing the column first
+      // covers shells that bind it to the document instead.
+      await sleep(400);
+      if (await waitFor(addressBox, 600) === null) {
+        const expand = document.querySelector('[data-sidebar-right-expand]');
+        if (expand instanceof HTMLElement) expand.focus();
+        const pane = document.querySelector('[data-sidebar-right-panel]') || scope;
+        if (pane instanceof HTMLElement) pane.scrollIntoView({ block: 'nearest' });
+        fire(document);
       }
     }
 

@@ -4,7 +4,7 @@
   "description": "One-click DeepSeek web chat in DeepSeek Harness: opens chat.deepseek.com in the right Sidebar's Browser tab.",
   "type": "module",
   "license": "MIT",
-  "author": "",
+  "author": "1987391770-ai",
   "keywords": [
     "dsh",
     "dsh-bundle",
@@ -35,5 +35,13 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1987391770-ai/dsh-deepseek-web.git"
+  },
+  "homepage": "https://github.com/1987391770-ai/dsh-deepseek-web#readme",
+  "bugs": {
+    "url": "https://github.com/1987391770-ai/dsh-deepseek-web/issues"
   }
 }
